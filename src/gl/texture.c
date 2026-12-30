@@ -1364,6 +1364,7 @@ void APIENTRY_GL4ES gl4es_glTexImage2D(GLenum target, GLint level, GLint interna
         DBG(SHUT_LOGE("Error: width or height is zero."))
         return;
     }
+    const int use_norm16 = (internalformat == GL_RGBA16 && data == NULL && hardext.norm16);
     // pre-format handling
     if (format == GL_DEPTH_COMPONENT) {
         internalformat = GL_DEPTH_COMPONENT;
@@ -2014,7 +2015,10 @@ void APIENTRY_GL4ES gl4es_glTexImage2D(GLenum target, GLint level, GLint interna
 #endif
             } else {
                 errorGL();
-                gles_glTexImage2D(rtarget, level, internalformat, width, height, border, format, type, pixels);
+                if (use_norm16 && !pixels)
+                    gles_glTexImage2D(rtarget, level, GL_RGBA16, width, height, border, GL_RGBA, GL_UNSIGNED_SHORT, NULL);
+                else
+                    gles_glTexImage2D(rtarget, level, internalformat, width, height, border, format, type, pixels);
                 DBG(CheckGLError(1);)
             }
             // check if base_level is set... and calculate lower level mipmap
